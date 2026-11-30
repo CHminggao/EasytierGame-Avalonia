@@ -48,13 +48,17 @@ public sealed class TrayService : IDisposable
             _icon = null;
         }
 
-        _main.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName is nameof(MainViewModel.IsSuccessGetIp) or nameof(MainViewModel.ConnectionText))
+        _main.PropertyChanged +=
+            (_, e) =>
             {
-                UpdateIconAndTooltip();
-            }
-        };
+                if (e.PropertyName is nameof(MainViewModel.IsSuccessGetIp) or nameof(MainViewModel.ConnectionText))
+                {
+                    UpdateIconAndTooltip();
+                }
+            };
+
+        // 启动时先写一次，否则不联机就一直显示构造函数里的占位文本
+        UpdateIconAndTooltip();
     }
 
     /// <summary>设置托盘图标与提示文本（联机成功/失败状态）。</summary>
@@ -71,7 +75,8 @@ public sealed class TrayService : IDisposable
             ? _main.ConnectionText
             : $"{_main.ConnectionText}  IP: {_main.Config.Ipv4}";
 
-        _icon.ToolTipText = $"EasyTierGame\n{_main.CoreVersion}\n{status}";
+        // 第一行软件名与版本，第二行内核版本，第三行联机状态
+        _icon.ToolTipText = $"EasyTierGame {_main.AppVersionTag}\n内核 {_main.CoreVersion}\n{status}";
     }
 
     private NativeMenu BuildMenu()

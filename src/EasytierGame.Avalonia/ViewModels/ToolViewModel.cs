@@ -42,6 +42,57 @@ public partial class ToolViewModel : ObservableObject
     [ObservableProperty]
     private string _metricInput = "";
 
+    /// <summary>
+    /// 系统命令输出编码选项。乱码时切一下再重新查询即可，不需要重启程序。
+    /// </summary>
+    public string[] EncodingOptions { get; } = { "自动", "UTF-8", "GBK" };
+
+    /// <summary>当前选中的编码（绑定 <see cref="AppState.ConsoleEncoding"/>）。</summary>
+    public string SelectedEncoding
+    {
+        get => DisplayFor(State.ConsoleEncoding);
+        set
+        {
+            var raw = RawFor(value);
+            if (State.ConsoleEncoding == raw)
+            {
+                return;
+            }
+
+            State.ConsoleEncoding = raw;
+            ConsoleText.Mode = ParseMode(raw);
+            OnPropertyChanged();
+            _ = _services.SaveAsync();
+        }
+    }
+
+    private static string DisplayFor(string? raw) => raw switch
+    {
+        "utf8" => "UTF-8",
+        "gbk" => "GBK",
+        _ => "自动",
+    };
+
+    private static string RawFor(string? display) => display switch
+    {
+        "UTF-8" => "utf8",
+        "GBK" => "gbk",
+        _ => "auto",
+    };
+
+    /// <summary>把持久化的编码设置应用到 <see cref="ConsoleText"/>。</summary>
+    public static void ApplyEncoding(string? raw)
+    {
+        ConsoleText.Mode = ParseMode(raw);
+    }
+
+    private static ConsoleEncodingMode ParseMode(string? raw) => raw switch
+    {
+        "utf8" => ConsoleEncodingMode.Utf8,
+        "gbk" => ConsoleEncodingMode.Gbk,
+        _ => ConsoleEncodingMode.Auto,
+    };
+
     /// <summary>选中网卡后把当前跃点回填到输入框。</summary>
     partial void OnSelectedNetCardChanged(NetCardInfo? value)
     {

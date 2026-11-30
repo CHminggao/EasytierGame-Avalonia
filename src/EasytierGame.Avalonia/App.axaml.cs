@@ -76,8 +76,14 @@ public class App : Application
 
         Services = new AppServices(_paths, _settings, state, _processes);
 
-        // 4. 主题
+        // 应用主题
         ThemeManager.Apply(state.Theme);
+
+        // 输入框右键菜单改中文（全局）
+        Styles.Add(TextBoxContextMenuChinese.Create());
+
+        // 系统命令输出编码（修正网卡名等中文乱码）
+        ToolViewModel.ApplyEncoding(state.ConsoleEncoding);
 
         // 5. 主窗口
         var mainViewModel = new MainViewModel(Services);

@@ -41,6 +41,12 @@ public sealed class AppState
     /// <summary>GitHub 下载加速前缀。</summary>
     public string GithubFastUrl { get; set; } = "https://ghfast.top/";
 
+    /// <summary>
+    /// 系统命令输出编码：“auto” / “utf8” / “gbk”。
+    /// 由增强工具页的开关设置，用于修正网卡信息等功能的中文乱码。
+    /// </summary>
+    public string ConsoleEncoding { get; set; } = "auto";
+
     // ---- 运行时字段（旧版不持久化）----
     public int WinipBcPid { get; set; }
 

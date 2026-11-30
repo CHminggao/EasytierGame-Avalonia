@@ -142,12 +142,6 @@ public static class GuiConfigWriter
             config.CustomListenerData = string.Join("\n", listenerArray.Select(x => x?.GetValue<string>() ?? ""));
         }
 
-        // 旧版规则：同时开启 KCP 与 QUIC 代理时禁用 QUIC
-        if (config.EnableKcpProxy && config.EnableQuicProxy)
-        {
-            config.EnableQuicProxy = false;
-        }
-
         // serverUrl：以 config.json 为准（旧版会另存一份，然后只取第一个作为当前选择）
         if (saveServerUrl.Count > 0)
         {

@@ -72,6 +72,14 @@ public partial class MainViewModel : ObservableObject
     /// <summary>内核标签文案。用单一字符串而非 Run，便于界面与自动化测试读取。</summary>
     public string CoreVersionTag => "内核 " + CoreVersion;
 
+    /// <summary>本软件版本（取自 csproj 的 &lt;Version&gt;，如 "1.1.0"）。</summary>
+    public string AppVersionTag => "v" + AppVersion;
+
+    private static string AppVersion =>
+        typeof(MainViewModel).Assembly.GetName().Version is { } v
+            ? $"{v.Major}.{v.Minor}.{v.Build}"
+            : "";
+
     /// <summary>联机状态文案：“未联机 / 联机中 / 联机成功”。</summary>
     [ObservableProperty]
     private string _connectionText = "未联机";
@@ -175,6 +183,22 @@ public partial class MainViewModel : ObservableObject
         {
             _services.Sys.PreventSleep();
         }
+
+        await ConnectAfterStartAsync();
+    }
+
+    /// <summary>
+    /// 软件启动后自动联机（旧版 <c>initConnectAfterStart</c>）。
+    /// 开机自启（ONSTART，无登录界面）时这是唯一能自动拉起内核的路径。
+    /// </summary>
+    private async Task ConnectAfterStartAsync()
+    {
+        if (!Config.ConnectAfterStart || IsStart || string.IsNullOrEmpty(CoreVersion))
+        {
+            return;
+        }
+
+        await StartAsync();
     }
 
     /// <summary>读取内核版本。</summary>
@@ -570,7 +594,13 @@ public partial class MainViewModel : ObservableObject
 
     public bool AutoStartEnabled => Core.SystemIntegration.AutoStart.IsEnabled();
 
-    /// <summary>切换开机自启（任务计划）。</summary>
+    /// <summary>勾选框状态（点击后由 <see cref="ToggleAutoStartAsync"/> 回写并通知）。</summary>
+    public bool AutoStartChecked => State.Config.AutoStart;
+
+    /// <summary>
+    /// “开机自启”勾选框的可通知代理（<see cref="AppConfig"/> 是 POCO，直接绑不会刷新）。
+    /// 写入时同步真实任务：成功才回写勾选状态，失败保持原样。
+    /// </summary>
     public async Task ToggleAutoStartAsync()
     {
         var exe = Environment.ProcessPath ?? "";
@@ -578,12 +608,16 @@ public partial class MainViewModel : ObservableObject
         var ok = Core.SystemIntegration.AutoStart.Set(target, exe);
 
         State.Config.AutoStart = ok && Core.SystemIntegration.AutoStart.IsEnabled();
+        OnPropertyChanged(nameof(AutoStartChecked));
         OnPropertyChanged(nameof(AutoStartEnabled));
         OnPropertyChanged(nameof(Config));
 
         if (!ok)
         {
-            _services.Toast.Error("开机自启设置失败（可能需要管理员权限）");
+            // 带上 schtasks 的真实报错，否则只能凭猜
+            var reason = Core.SystemIntegration.AutoStart.LastError ?? "未知原因";
+            _services.Toast.Error("开机自启设置失败：" + reason);
+            AppLog.Write("AutoStart", $"Set({target}) 失败: {reason}  exe={exe}");
         }
 
         await _services.SaveAsync();
@@ -595,12 +629,14 @@ public partial class MainViewModel : ObservableObject
         var enabled = Core.SystemIntegration.AutoStart.IsEnabled();
         if (enabled)
         {
+            // 旧版 compatibleInitAutoStart：先删后建，保证 exe 路径变化后跟着更新
             Core.SystemIntegration.AutoStart.Set(false, "");
             Core.SystemIntegration.AutoStart.Set(true, Environment.ProcessPath ?? "");
             enabled = Core.SystemIntegration.AutoStart.IsEnabled();
         }
 
         State.Config.AutoStart = enabled;
+        OnPropertyChanged(nameof(AutoStartChecked));
         OnPropertyChanged(nameof(AutoStartEnabled));
         await _services.SaveAsync();
     }

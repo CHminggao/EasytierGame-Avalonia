@@ -37,11 +37,16 @@ public static class AutoStart
         }
     }
 
+    /// <summary>最近一次 <see cref="Set(bool,string)"/> 失败的原因（供 UI 直接展示）。</summary>
+    public static string? LastError { get; private set; }
+
     /// <summary>启用或禁用开机自启。</summary>
     /// <param name="exePath">当前 exe 绝对路径。</param>
     /// <param name="enabled">true 启用，false 删除任务。</param>
     public static bool Set(bool enabled, string exePath)
     {
+        LastError = null;
+
         if (!enabled)
         {
             // 删除任务与其所在文件夹（不存在时忽略错误）
@@ -56,11 +61,12 @@ public static class AutoStart
 
         if (string.IsNullOrWhiteSpace(exePath))
         {
+            LastError = "取不到当前 exe 路径";
             return false;
         }
 
         // /SC ONLOGON：登录触发；/RL HIGHEST：最高权限；/F：覆盖同名任务
-        var (exitCode, _) = Run("schtasks", new[]
+        var (exitCode, output) = Run("schtasks", new[]
         {
             "/Create",
             "/TN", TaskPath,
@@ -70,7 +76,19 @@ public static class AutoStart
             "/F",
         });
 
-        return exitCode == 0 && IsEnabled();
+        if (exitCode != 0)
+        {
+            LastError = $"schtasks 返回 {exitCode}: {output.Trim()}";
+            return false;
+        }
+
+        if (!IsEnabled())
+        {
+            LastError = "任务已写入但查询不到（IsEnabled=false）";
+            return false;
+        }
+
+        return true;
     }
 
     private static (int ExitCode, string Output) Run(string fileName, IEnumerable<string> args)
@@ -82,8 +100,10 @@ public static class AutoStart
             CreateNoWindow = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
+            // Latin1 是 1:1 字节透传，先把原始字节原样收进来，
+            // 稍后再按系统 OEM 代码页（中文为 CP936）解码
+            StandardOutputEncoding = Encoding.Latin1,
+            StandardErrorEncoding = Encoding.Latin1,
         };
         foreach (var arg in args)
         {
@@ -96,12 +116,14 @@ public static class AutoStart
             return (-1, "");
         }
 
-        var stdout = process.StandardOutput.ReadToEnd();
-        var stderr = process.StandardError.ReadToEnd();
+        var stdout = ConsoleText.Decode(process.StandardOutput.ReadToEnd());
+        var stderr = ConsoleText.Decode(process.StandardError.ReadToEnd());
         process.WaitForExit(15_000);
 
-        return (process.HasExited ? process.ExitCode : -1,
-            string.IsNullOrWhiteSpace(stdout) ? stderr : stdout);
+        var exitCode = process.HasExited ? process.ExitCode : -1;
+
+        // schtasks 的错误走 stderr：成功时只看 stdout，失败时两个流都要
+        return (exitCode, exitCode == 0 ? stdout : stdout + stderr);
     }
 }
 

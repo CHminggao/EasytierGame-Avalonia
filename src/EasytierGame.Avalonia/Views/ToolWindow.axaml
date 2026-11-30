@@ -9,7 +9,7 @@
 
     <!-- ===== 网卡 ===== -->
     <TabItem Header="网卡">
-      <Grid Margin="10" RowDefinitions="Auto,Auto,Auto,*">
+      <Grid Margin="10" RowDefinitions="Auto,Auto,Auto,Auto,*">
 
         <TextBlock Grid.Row="0"
                    Text="查询网卡信息，把联机使用的网卡跃点设为最小以提升优先级"
@@ -29,13 +29,22 @@
                   Command="{Binding SaveMetricCommand}" />
         </Grid>
 
-        <TextBlock Grid.Row="2"
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+          <TextBlock Text="输出编码" Classes="fieldLabel" VerticalAlignment="Center"
+                     ToolTip.Tip="网卡名显示乱码时切换：自动 → UTF-8 / GBK，然后重新查询" />
+          <ComboBox Width="100"
+                    ItemsSource="{Binding EncodingOptions}"
+                    SelectedItem="{Binding SelectedEncoding, Mode=TwoWay}"
+                    ToolTip.Tip="系统命令输出的编码；切换后点「查询网卡信息」重新读取" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="3"
                    Text="选中一行后可直接修改该网卡的跃点；修改需要管理员权限。"
                    Classes="fieldLabel"
                    TextWrapping="Wrap"
                    Margin="0,0,0,6" />
 
-        <DataGrid Grid.Row="3"
+        <DataGrid Grid.Row="4"
                   ItemsSource="{Binding NetCards}"
                   SelectedItem="{Binding SelectedNetCard, Mode=TwoWay}"
                   IsReadOnly="True"

@@ -24,6 +24,9 @@
           <Border Classes="tag" Height="22" ToolTip.Tip="内核版本（不是软件的版本）">
             <TextBlock FontSize="11" Text="{Binding CoreVersionTag}" />
           </Border>
+          <Border Classes="tag" Height="22" ToolTip.Tip="本软件版本">
+            <TextBlock FontSize="11" Text="{Binding AppVersionTag}" />
+          </Border>
         </StackPanel>
 
         <Button Grid.Column="1"
@@ -120,7 +123,7 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="10">
           <CheckBox Content="强制中转" IsChecked="{Binding Config.DisbleP2p, Mode=TwoWay}"
                     ToolTip.Tip="对应命令行参数 --disable-p2p" />
-          <CheckBox Content="开机自启" IsChecked="{Binding Config.AutoStart, Mode=OneWay}"
+          <CheckBox Content="开机自启" IsChecked="{Binding AutoStartChecked, Mode=OneWay}"
                     Click="OnToggleAutoStart" ToolTip.Tip="自启后隐藏于托盘，不显示界面" />
         </StackPanel>
       </Grid>

@@ -141,15 +141,40 @@ public class GuiConfigTests
     }
 
     [Fact]
-    public void Apply_KcpAndQuicBothOn_DisablesQuic()
+    public void Apply_KcpAndQuicBothOn_KeepsBoth()
     {
         var state = new AppState();
         const string json = """{ "enableKcpProxy": true, "enableQuicProxy": true }""";
 
         GuiConfigWriter.Apply(json, state);
 
+        // 两者可以同时启用，不再自动关掉 QUIC
         Assert.True(state.Config.EnableKcpProxy);
-        Assert.False(state.Config.EnableQuicProxy);
+        Assert.True(state.Config.EnableQuicProxy);
+    }
+
+    [Fact]
+    public void Load_KcpAndQuicBothOn_KeepsBoth()
+    {
+        // SettingsStore.Normalize 曾把 QUIC 强制关掉，这里防止回退
+        var state = new AppState();
+        state.Config.EnableKcpProxy = true;
+        state.Config.EnableQuicProxy = true;
+
+        var paths = new EasytierGame.Core.AppPaths(Path.GetTempFileName() + ".dir");
+        Directory.CreateDirectory(paths.Root);
+        try
+        {
+            new SettingsStore(paths).Save(state);
+            var loaded = new SettingsStore(paths).Load();
+
+            Assert.True(loaded.Config.EnableKcpProxy);
+            Assert.True(loaded.Config.EnableQuicProxy);
+        }
+        finally
+        {
+            try { Directory.Delete(paths.Root, true); } catch { }
+        }
     }
 
     [Fact]

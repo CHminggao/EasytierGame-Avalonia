@@ -8,15 +8,10 @@ public sealed class SysIntegration
     private static readonly object SleepGate = new();
 
     /// <summary>
-    /// 系统命令（netsh / ping）的输出编码。
-    /// <para>
-    /// 实测：在中文 Windows 上这两种命令输出的<b>就是 UTF-8 字节</b>
-    /// （例如「域」= <c>E5 9F 9F</c>），不是 GBK。
-    /// 早期版本强制用 GBK(936) 解码，反而把正常中文变成了「鍩熼厤缃」之类的乱码。
-    /// 因此统一用 UTF-8，且不再提供编码切换开关。
-    /// </para>
+    /// 系统命令（netsh / ping）的输出解码见 <see cref="ConsoleText"/>：
+    /// 不硬编码编码，按原始字节自动判定 UTF-8 / GBK。
     /// </summary>
-    private static readonly System.Text.Encoding OutputEncoding = System.Text.Encoding.UTF8;
+    private static readonly System.Text.Encoding RawEncoding = System.Text.Encoding.Latin1;
 
     // ---------------------------------------------------------------
     // 防休眠（等价 Rust prevent_sleep / allow_sleep）
@@ -330,8 +325,8 @@ public sealed class SysIntegration
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                StandardOutputEncoding = OutputEncoding,
-                StandardErrorEncoding = OutputEncoding,
+                StandardOutputEncoding = RawEncoding,
+                StandardErrorEncoding = RawEncoding,
             };
             foreach (var arg in args)
             {
@@ -367,8 +362,8 @@ public sealed class SysIntegration
                 return (false, "");
             }
 
-            var stdout = await stdoutTask.ConfigureAwait(false);
-            var stderr = await stderrTask.ConfigureAwait(false);
+            var stdout = ConsoleText.Decode(await stdoutTask.ConfigureAwait(false));
+            var stderr = ConsoleText.Decode(await stderrTask.ConfigureAwait(false));
             var text = string.IsNullOrWhiteSpace(stdout) ? stderr : stdout;
             return (process.ExitCode == 0, text);
         }

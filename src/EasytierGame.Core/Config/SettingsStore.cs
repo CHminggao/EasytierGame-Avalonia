@@ -122,11 +122,6 @@ public sealed class SettingsStore
         state.Config.Protocol ??= new List<string>();
         state.BasePeers ??= new List<string>();
 
-        if (state.Config.EnableKcpProxy && state.Config.EnableQuicProxy)
-        {
-            state.Config.EnableQuicProxy = false;
-        }
-
         // 线程数下限为 2（内核约定），旧配置里可能存着 0
         if (state.Config.MultiThreadCount < 2)
         {
