@@ -122,6 +122,35 @@ public partial class MainViewModel : ObservableObject
         Config.Ipv4 = value ?? "";
     }
 
+    /// <summary>
+    /// “动态V4”开关的可通知代理：<see cref="AppConfig"/> 是 POCO，直接绑 <c>Config.Dhcp</c>
+    /// 时输入框的只读状态不会跟着勾选刷新。
+    /// </summary>
+    public bool IsDhcp
+    {
+        get => Config.Dhcp;
+        set
+        {
+            if (Config.Dhcp == value)
+            {
+                return;
+            }
+
+            Config.Dhcp = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsIpv4ReadOnly));
+
+            // 动态模式下没联机就没有 IP 可显示，清空并保持只读
+            if (value && !IsStart)
+            {
+                Ipv4Text = "";
+            }
+        }
+    }
+
+    /// <summary>IP 输入框是否只读（勾选动态V4 即只读）。</summary>
+    public bool IsIpv4ReadOnly => Config.Dhcp;
+
     // ------------------------------------------------------------------
     // 初始化
     // ------------------------------------------------------------------
@@ -140,7 +169,7 @@ public partial class MainViewModel : ObservableObject
         SelectedServerUrl = State.Config.ServerUrl.FirstOrDefault() ?? "";
 
         // 把已保存的 IP 载入界面（固定 IP 模式下用户填过的值在重启后要能看到）
-        Ipv4Text = State.Config.Ipv4 ?? "";
+        ReloadIpv4FromConfig();
 
         if (State.Config.EnablePreventSleep)
         {
@@ -173,7 +202,7 @@ public partial class MainViewModel : ObservableObject
 
             // config.json 可能改写了 Config，同步到界面可绑定的属性
             SelectedServerUrl = State.Config.ServerUrl.FirstOrDefault() ?? "";
-            Ipv4Text = State.Config.Ipv4 ?? "";
+            ReloadIpv4FromConfig();
 
             _services.Toast.Info("已按 config.json 应用配置");
 
@@ -594,6 +623,17 @@ public partial class MainViewModel : ObservableObject
     // ------------------------------------------------------------------
     // 辅助
     // ------------------------------------------------------------------
+
+    /// <summary>配置被整体替掉后重算 IP 相关绑定：勾了动态V4 就清空并只读。</summary>
+    public void ReloadIpv4FromConfig()
+    {
+        OnPropertyChanged(nameof(IsDhcp));
+        OnPropertyChanged(nameof(IsIpv4ReadOnly));
+
+        // 直接写 Config.Ipv4：Ipv4Text 值未变时 setter 不触发回调，清不掉旧值
+        Config.Ipv4 = Config.Dhcp ? "" : Config.Ipv4 ?? "";
+        Ipv4Text = Config.Ipv4;
+    }
 
     /// <summary>把状态里两个列表同步到 ObservableCollection（供列表控件绑定）。</summary>
     public void SyncCollectionsFromState()

@@ -72,7 +72,7 @@
           <Button Content="⧉" Classes="text" FontSize="12" ToolTip.Tip="复制V4" Click="OnCopyIp" />
           <Button Content="V6" Classes="text" FontSize="12" ToolTip.Tip="选填V6地址，可与IPv4一起使用以进行双栈操作" Click="OnEditIpv6" />
           <CheckBox Content="动态V4"
-                    IsChecked="{Binding Config.Dhcp, Mode=TwoWay}"
+                    IsChecked="{Binding IsDhcp, Mode=TwoWay}"
                     ToolTip.Tip="勾选=动态获取IP（-d）；不勾选=固定IP" />
         </StackPanel>
       </DockPanel>
@@ -80,7 +80,7 @@
       <TextBox Grid.Row="1" Grid.Column="2"
                x:Name="Ipv4Box"
                MaxLength="100"
-               IsReadOnly="{Binding Config.Dhcp, Mode=OneWay}"
+               IsReadOnly="{Binding IsIpv4ReadOnly, Mode=OneWay}"
                Text="{Binding Ipv4Text, Mode=TwoWay}"
                ToolTip.Tip="例如: 10.126.126.1" />
     </Grid>

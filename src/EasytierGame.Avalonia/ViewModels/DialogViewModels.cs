@@ -200,6 +200,7 @@ public partial class ConfigAdminViewModel : ObservableObject
             _services.State.CreateConfigInEasytier = state.CreateConfigInEasytier;
 
             _main.SyncCollectionsFromState();
+            _main.ReloadIpv4FromConfig();
             await _services.SaveAsync();
             _services.Toast.Success("切换成功");
         }
@@ -255,6 +256,7 @@ public partial class ImportShareViewModel : ObservableObject
             }
 
             _main.SyncCollectionsFromState();
+            _main.ReloadIpv4FromConfig();
             await _services.SaveAsync();
             _services.Toast.Success("导入成功");
             return true;
