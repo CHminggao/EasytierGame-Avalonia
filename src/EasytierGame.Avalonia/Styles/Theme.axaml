@@ -1,0 +1,100 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    设计 token。所有窗口只引用这里的 key，不在各自 XAML 里写颜色字面量。
+    主题相关的刷子放在 ThemeDictionaries 里，必须用 DynamicResource 引用才会跟随主题切换。
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- Fluent 主题的强调色（CheckBox / Tab / Focus 等控件取它） -->
+      <Color x:Key="SystemAccentColor">#2563EB</Color>
+
+      <!-- 品牌主色 -->
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#2563EB" />
+      <SolidColorBrush x:Key="PrimaryLightBrush" Color="#EAF1FE" />
+      <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#3B7BF0" />
+      <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#1D4FD7" />
+
+      <!-- 状态色 -->
+      <SolidColorBrush x:Key="SuccessBrush" Color="#15803D" />
+      <SolidColorBrush x:Key="SuccessLightBrush" Color="#E7F5EC" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#B45309" />
+      <SolidColorBrush x:Key="WarningLightBrush" Color="#FDF2E3" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+      <SolidColorBrush x:Key="InfoLightBrush" Color="#F1F5F9" />
+
+      <!-- 文字 -->
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1F2329" />
+      <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#5C6270" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A9099" />
+      <SolidColorBrush x:Key="PlaceholderForegroundBrush" Color="#A8ABB2" />
+
+      <!-- 表面与分隔 -->
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F7F8FA" />
+      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#F1F3F7" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#E1E5EB" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#E6E9EF" />
+
+      <!-- DataGrid -->
+      <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="#F5F6F8" />
+      <SolidColorBrush x:Key="DataGridColumnHeaderForegroundBrush" Color="#5C6270" />
+      <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridRowHoveredBackgroundColor" Color="#F3F6FB" />
+      <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#2563EB" />
+      <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#2563EB" />
+      <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#2563EB" />
+      <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#2563EB" />
+      <SolidColorBrush x:Key="DataGridGridLinesBrush" Color="#E6E9EF" />
+      <SolidColorBrush x:Key="DataGridCellBackgroundBrush" Color="Transparent" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="SystemAccentColor">#4C8DF6</Color>
+
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#4C8DF6" />
+      <SolidColorBrush x:Key="PrimaryLightBrush" Color="#1E2C42" />
+      <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#6AA1F8" />
+      <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#3573DC" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="#45C97A" />
+      <SolidColorBrush x:Key="SuccessLightBrush" Color="#16281E" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#E0A93F" />
+      <SolidColorBrush x:Key="WarningLightBrush" Color="#2C2314" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#E8666B" />
+      <SolidColorBrush x:Key="InfoLightBrush" Color="#242A33" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E8EAEE" />
+      <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#A8B0BC" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#7A8290" />
+      <SolidColorBrush x:Key="PlaceholderForegroundBrush" Color="#6B7480" />
+
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#1B1F26" />
+      <SolidColorBrush x:Key="SurfaceAltBrush" Color="#22272F" />
+      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#2A3038" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#2E3540" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#272D36" />
+
+      <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="#20252D" />
+      <SolidColorBrush x:Key="DataGridColumnHeaderForegroundBrush" Color="#A8B0BC" />
+      <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridRowHoveredBackgroundColor" Color="#232A34" />
+      <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#2B6BE0" />
+      <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#2B6BE0" />
+      <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#2B6BE0" />
+      <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="#2B6BE0" />
+      <SolidColorBrush x:Key="DataGridGridLinesBrush" Color="#272D36" />
+      <SolidColorBrush x:Key="DataGridCellBackgroundBrush" Color="Transparent" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- 与主题无关的度量 token -->
+  <x:Double x:Key="ControlHeight">32</x:Double>
+  <x:Double x:Key="ControlHeightSmall">28</x:Double>
+  <Thickness x:Key="CardPadding">14</Thickness>
+  <CornerRadius x:Key="RadiusSm">4</CornerRadius>
+  <CornerRadius x:Key="RadiusLg">8</CornerRadius>
+  <FontFamily x:Key="UiFontFamily">Microsoft YaHei UI, Microsoft YaHei, Segoe UI</FontFamily>
+  <FontFamily x:Key="MonoFontFamily">Cascadia Mono, Consolas, Courier New</FontFamily>
+</ResourceDictionary>

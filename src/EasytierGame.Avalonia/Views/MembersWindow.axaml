@@ -1,13 +1,24 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EasytierGame.Desktop.ViewModels"
         x:Class="EasytierGame.Desktop.Views.MembersWindow"
         Title="成员列表"
-        Width="900"
-        Height="400"
+        Width="1040"
+        Height="480"
+        MinWidth="720"
+        MinHeight="320"
         WindowStartupLocation="CenterOwner">
-  <Grid Margin="6">
-    <!-- 横向滚动条：列宽固定，总宽超出窗口时出现 -->
-    <DataGrid ItemsSource="{Binding Members}"
+  <Grid Margin="12" RowDefinitions="Auto,*">
+
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+      <TextBlock Text="房间成员" Classes="sectionTitle" />
+      <TextBlock Classes="muted" VerticalAlignment="Center"
+                 Text="数据每秒刷新一次" />
+    </StackPanel>
+
+    <!-- 列宽固定，总宽超出窗口时出现横向滚动条 -->
+    <DataGrid Grid.Row="1"
+              ItemsSource="{Binding Members}"
               IsReadOnly="True"
               AutoGenerateColumns="False"
               GridLinesVisibility="All"
@@ -15,18 +26,74 @@
               HorizontalScrollBarVisibility="Auto"
               VerticalScrollBarVisibility="Auto">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="成员名" Binding="{Binding Hostname}" Width="130" />
-        <DataGridTextColumn Header="方式" Binding="{Binding Cost}" Width="70" />
-        <DataGridTextColumn Header="虚拟网IP" Binding="{Binding Ipv4}" Width="120" />
-        <DataGridTextColumn Header="延迟/ms" Binding="{Binding Latency}" Width="80" />
-        <DataGridTextColumn Header="丢包率" Binding="{Binding LossRate}" Width="80" />
-        <DataGridTextColumn Header="NAT类型" Binding="{Binding NatType}" Width="160" />
-        <DataGridTextColumn Header="版本" Binding="{Binding Version}" Width="130" />
-        <DataGridTextColumn Header="隧道协议" Binding="{Binding TunnelProto}" Width="90" />
-        <DataGridTextColumn Header="代理" Binding="{Binding Proxy}" Width="90" />
-        <DataGridTextColumn Header="接收" Binding="{Binding RxBytes}" Width="80" />
-        <DataGridTextColumn Header="传输" Binding="{Binding TxBytes}" Width="80" />
-        <DataGridTextColumn Header="连接地址" Binding="{Binding Connections}" Width="240" />
+        <!-- 本机行用 ★ 前缀 + 浅色标签区分 -->
+        <DataGridTemplateColumn Header="成员名" Width="220" MinWidth="140">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <Border Classes="tag" Background="Transparent" Padding="0">
+                <TextBlock Text="{Binding Hostname}"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding Hostname}" />
+              </Border>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="方式" Width="92">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <Border Classes="tag"
+                      Classes.tagLocal="{Binding IsLocal}"
+                      Classes.tagP2p="{Binding IsP2P}"
+                      Classes.tagRelay="{Binding IsRelay}">
+                <TextBlock Text="{Binding Cost}" />
+              </Border>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTextColumn Header="虚拟网IP" Binding="{Binding Ipv4}" Width="130" />
+
+        <!-- 数值列用 CellTemplate 以便右对齐 -->
+        <DataGridTemplateColumn Header="延迟/ms" Width="100">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Latency}" HorizontalAlignment="Right" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="丢包率" Width="100">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding LossRate}" HorizontalAlignment="Right" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTextColumn Header="NAT类型" Binding="{Binding NatType}" Width="190" />
+
+        <DataGridTextColumn Header="版本" Binding="{Binding Version}" Width="100" />
+        <DataGridTextColumn Header="隧道协议" Binding="{Binding TunnelProto}" Width="110" />
+        <DataGridTextColumn Header="代理" Binding="{Binding Proxy}" Width="110" />
+
+        <DataGridTemplateColumn Header="接收" Width="100">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding RxBytes}" HorizontalAlignment="Right" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="传输" Width="100">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding TxBytes}" HorizontalAlignment="Right" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTextColumn Header="连接地址" Binding="{Binding Connections}" Width="280" />
       </DataGrid.Columns>
     </DataGrid>
   </Grid>

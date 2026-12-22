@@ -15,6 +15,15 @@ public sealed class MemberRow
     /// <summary>方式（本机 / P2P / Relay）。“Local”已在显示层转成“本机”。</summary>
     public string Cost { get; init; } = "";
 
+    /// <summary>本机行（仅用于“方式”标签着色）。</summary>
+    public bool IsLocal => Cost == "本机";
+
+    /// <summary>中继行（仅用于“方式”标签着色）。</summary>
+    public bool IsRelay => Cost.StartsWith("Relay", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>直连行（仅用于“方式”标签着色）。</summary>
+    public bool IsP2P => Cost.Equals("P2P", StringComparison.OrdinalIgnoreCase);
+
     public string Ipv4 { get; init; } = "";
 
     public string Latency { get; init; } = "";

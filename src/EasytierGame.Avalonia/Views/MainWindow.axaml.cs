@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
+using EasytierGame.Desktop.Services;
 using EasytierGame.Desktop.ViewModels;
 
 namespace EasytierGame.Desktop.Views;
@@ -45,6 +47,10 @@ public partial class MainWindow : Window
             };
 
             ViewModel.RequestFocusHostname += (_, _) => FocusHostname();
+
+            // 主题切换后状态标签的颜色要重取（刷子在 ThemeDictionaries 里）
+            ActualThemeVariantChanged += (_, _) => UpdateConnectionTag();
+
             UpdateConnectionTag();
         }
 
@@ -63,22 +69,26 @@ public partial class MainWindow : Window
 
         var kind = ViewModel.ConnectionTagKind;
 
+        // 主题刷子在 ThemeDictionaries 里，必须带当前变体查找，否则解析不到。
+        // 用窗口自己的 ActualThemeVariant：静态开关在主题被外部改变时会过期。
+        var variant = ActualThemeVariant;
+
         if (kind == "Success")
         {
-            ConnectionTag.Background = Brush("SuccessBrush", Color.Parse("#67C23A"));
+            ConnectionTag.Background = Brush("SuccessBrush", Color.Parse("#15803D"), variant);
             ConnectionTagText.Foreground = Brushes.White;
             ConnectionTagText.FontWeight = FontWeight.SemiBold;
             return;
         }
 
-        ConnectionTag.Background = Brush(kind + "LightBrush", Color.Parse("#F4F4F5"));
-        ConnectionTagText.Foreground = Brush(kind + "Brush", Color.Parse("#909399"));
+        ConnectionTag.Background = Brush(kind + "LightBrush", Color.Parse("#F1F5F9"), variant);
+        ConnectionTagText.Foreground = Brush(kind + "Brush", Color.Parse("#64748B"), variant);
         ConnectionTagText.FontWeight = FontWeight.Normal;
     }
 
-    private static IBrush Brush(string key, Color fallback)
+    private static IBrush Brush(string key, Color fallback, ThemeVariant variant)
     {
-        if (Application.Current?.TryFindResource(key, out var res) == true && res is IBrush b)
+        if (Application.Current?.TryFindResource(key, variant, out var res) == true && res is IBrush b)
         {
             return b;
         }

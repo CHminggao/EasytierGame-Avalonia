@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using EasytierGame.Desktop.ViewModels;
 
 namespace EasytierGame.Desktop.Views;
@@ -56,46 +55,41 @@ public partial class LogWindow : Window
     }
 
     /// <summary>按关键字着色：error/fail → 红，warn → 橙，new peer connection → 蓝。</summary>
+    /// <remarks>
+    /// 用样式类而不是写死刷子：刷子颜色取 Theme.axaml 的 token，主题切换时自动跟随。
+    /// </remarks>
     private static IDataTemplate BuildItemTemplate()
     {
         return new FuncDataTemplate<string>((text, _) =>
         {
-            var block = new TextBlock
+            var block = new TextBlock { Text = text };
+            block.Classes.Add("logLine");
+
+            var kind = ClassFor(text);
+            if (kind is not null)
             {
-                Text = text,
-                FontSize = 12,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Avalonia.Thickness(5, 2, 5, 2),
-                Foreground = ColorFor(text),
-            };
+                block.Classes.Add(kind);
+            }
+
             return block;
         }, supportsRecycling: true);
     }
 
-    private static IBrush ColorFor(string? text)
+    private static string? ClassFor(string? text)
     {
         var lower = (text ?? "").ToLowerInvariant();
 
-        var key = "SecondaryForegroundBrush";
         if (lower.Contains("error") || lower.Contains("fail") || lower.Contains("exception") || lower.Contains("err"))
         {
-            key = "DangerBrush";
-        }
-        else if (lower.Contains("warn"))
-        {
-            key = "WarningBrush";
-        }
-        else if (lower.Contains("new peer connection"))
-        {
-            key = "PrimaryBrush";
+            return "logError";
         }
 
-        if (Application.Current?.TryFindResource(key, out var res) == true && res is IBrush brush)
+        if (lower.Contains("warn"))
         {
-            return brush;
+            return "logWarn";
         }
 
-        return new SolidColorBrush(Color.Parse("#606266"));
+        return lower.Contains("new peer connection") ? "logPeer" : null;
     }
 
     private void OnCopyAll(object? sender, RoutedEventArgs e)

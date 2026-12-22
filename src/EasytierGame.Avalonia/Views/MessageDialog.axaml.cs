@@ -1,6 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Styling;
 using EasytierGame.Desktop.Services;
 
 namespace EasytierGame.Desktop.Views;
@@ -96,11 +98,13 @@ public partial class MessageDialog : Window
         }
 
         var action = HighlightAction ?? ConfirmText;
+        // 主题刷子在 ThemeDictionaries 里，需带当前变体查找；用窗口自己的变体，避免静态开关过期
+        var variant = ActualThemeVariant;
         var brush = _kind switch
         {
-            ConfirmKind.Danger => new SolidColorBrush(Color.Parse("#F56C6C")),
-            ConfirmKind.Success => new SolidColorBrush(Color.Parse("#67C23A")),
-            _ => new SolidColorBrush(Color.Parse("#409EFF")),
+            ConfirmKind.Danger => Brush("DangerBrush", "#DC2626", variant),
+            ConfirmKind.Success => Brush("SuccessBrush", "#15803D", variant),
+            _ => Brush("PrimaryBrush", "#2563EB", variant),
         };
 
         var parts = _contentText.Split("{action}");
@@ -124,6 +128,11 @@ public partial class MessageDialog : Window
             }
         }
     }
+
+    private static IBrush Brush(string key, string fallback, ThemeVariant variant)
+        => Application.Current?.TryFindResource(key, variant, out var res) == true && res is IBrush b
+            ? b
+            : new SolidColorBrush(Color.Parse(fallback));
 
     private void OnConfirm(object? sender, RoutedEventArgs e) => Close(true);
 
