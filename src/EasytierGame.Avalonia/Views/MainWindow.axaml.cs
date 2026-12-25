@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using EasytierGame.Desktop.Controls;
 using EasytierGame.Desktop.Services;
 using EasytierGame.Desktop.ViewModels;
 
@@ -182,6 +183,27 @@ public partial class MainWindow : Window
             : $"已新增服务器：{committed}");
     }
 
+    private void OnServerUrlEdit(object? sender, ServerUrlEdit edit)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        var renamed = ViewModel.RenameServerUrl(edit.OldUrl, edit.NewUrl);
+        ViewModel.SyncCollectionsFromState();
+
+        if (renamed is null)
+        {
+            // 旧地址已不存在（比如刚被删掉）：回到当前节点
+            ServerUrlBox.SetInput(ViewModel.SelectedServerUrl);
+            return;
+        }
+
+        ServerUrlBox.SetInput(renamed);
+        ViewModel.Services.Toast.Success($"已修改服务器：{renamed}");
+    }
+
     private void OnServerUrlDelete(object? sender, string url)
     {
         if (ViewModel is null || string.IsNullOrWhiteSpace(url))
@@ -192,6 +214,7 @@ public partial class MainWindow : Window
         ViewModel.DeleteServerUrl(url);
         ViewModel.SyncCollectionsFromState();
         ServerUrlBox.SetInput(ViewModel.SelectedServerUrl);
+        ViewModel.Services.Toast.Success($"已删除服务器：{url}");
     }
 
     private void OnServerUrlCopy(object? sender, string url)

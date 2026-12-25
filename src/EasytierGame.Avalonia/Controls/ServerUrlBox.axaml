@@ -4,35 +4,66 @@
   <StackPanel Spacing="6">
 
     <StackPanel Spacing="4">
-      <TextBlock Text="服务器节点" Classes="fieldLabel" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="服务器节点" Classes="fieldLabel" VerticalAlignment="Center" />
+        <!-- 节点列表默认收起，点这里展开 / 收起 -->
+        <Button Grid.Column="1" x:Name="ToggleButton" Classes="text" FontSize="12" Padding="6,2" MinHeight="0"
+                IsVisible="False" Click="OnToggleListClick" ToolTip.Tip="展开 / 收起已保存的节点">
+          <TextBlock x:Name="ToggleText" />
+        </Button>
+      </Grid>
 
-      <!-- 候选下拉：每一项自带「复制 / 删除」 -->
-      <ComboBox x:Name="CandidateCombo"
-                HorizontalAlignment="Stretch"
-                PlaceholderText="选择已保存的节点"
-                SelectionChanged="OnSelectionChanged">
-        <ComboBox.ItemTemplate>
-          <DataTemplate>
-            <Grid ColumnDefinitions="*,Auto,Auto" MinWidth="260">
-              <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" Margin="0,0,10,0"
-                         TextTrimming="CharacterEllipsis" />
-              <Button Grid.Column="1" Content="⧉" Classes="text" Padding="6,0"
-                      ToolTip.Tip="复制此地址" Tag="{Binding}" Click="OnItemCopyClick" />
-              <Button Grid.Column="2" Content="✕" Classes="text" Padding="6,0"
-                      Foreground="{DynamicResource DangerBrush}"
-                      ToolTip.Tip="删除此地址" Tag="{Binding}" Click="OnItemDeleteClick" />
-            </Grid>
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-      </ComboBox>
+      <!-- 已保存节点：以下拉浮层弹出（不占界面高度）；点地址即切换为当前节点，右侧编辑 / 复制 / 删除 -->
+      <Popup x:Name="ListPopup"
+             Placement="BottomEdgeAlignedLeft"
+             VerticalOffset="4"
+             IsLightDismissEnabled="True"
+             Closed="OnListPopupClosed">
+        <Border x:Name="ListHost"
+                ClipToBounds="True"
+                BoxShadow="0 4 12 0 #22000000"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource RadiusSm}">
+          <ScrollViewer MaxHeight="152" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="CandidateList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <Button Grid.Column="0"
+                            Classes="row"
+                            Tag="{Binding}"
+                            ToolTip.Tip="点击切换为该节点"
+                            Click="OnItemUseClick">
+                      <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                    </Button>
+                    <Button Grid.Column="1" Content="编辑" Classes="text" ToolTip.Tip="修改该节点地址"
+                            Tag="{Binding}" Click="OnItemEditClick" />
+                    <Button Grid.Column="2" Content="复制" Classes="text" ToolTip.Tip="复制该节点地址"
+                            Tag="{Binding}" Click="OnItemCopyClick" />
+                    <Button Grid.Column="3" Content="删除" Classes="text textDanger" Margin="0,0,4,0"
+                            ToolTip.Tip="删除该节点"
+                            Tag="{Binding}" Click="OnItemDeleteClick" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </Popup>
+
+      <TextBlock x:Name="EmptyHint" Classes="muted" Text="还没有保存的节点，在下面输入地址后点「添加」" />
     </StackPanel>
 
-    <!-- 地址输入 + 添加 -->
-    <Grid ColumnDefinitions="*,Auto">
+    <!-- 地址输入 + 添加 / 保存 -->
+    <Grid ColumnDefinitions="*,Auto,Auto">
       <TextBox Grid.Column="0" x:Name="UrlInput" KeyDown="OnKeyDown"
                Watermark="必须带协议头，例如 tcp://1.2.3.4:11010" />
-      <Button Grid.Column="1" Content="添加" Classes="plainPrimary" Margin="6,0,0,0"
-              Click="OnAddClick" ToolTip.Tip="校验通过后加入节点列表" />
+      <Button Grid.Column="1" x:Name="SubmitButton" Content="添加" Classes="plainPrimary" Margin="6,0,0,0"
+              Click="OnSubmitClick" ToolTip.Tip="校验通过后加入节点列表" />
+      <Button Grid.Column="2" x:Name="CancelEditButton" Content="取消" Classes="text" Margin="4,0,0,0"
+              IsVisible="False" Click="OnCancelEditClick" ToolTip.Tip="退出编辑，恢复当前节点" />
     </Grid>
 
     <!-- 校验错误提示 -->

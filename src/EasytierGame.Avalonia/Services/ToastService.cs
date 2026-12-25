@@ -56,7 +56,8 @@ public sealed class ToastService
         var message = new ToastMessage { Text = text, Kind = kind };
         Items.Insert(0, message);
 
-        while (Items.Count > 4)
+        // 只留最近 2 条：再多就会把底部主按钮挤出窗口
+        while (Items.Count > 2)
         {
             Items.RemoveAt(Items.Count - 1);
         }

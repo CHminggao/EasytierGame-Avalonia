@@ -3,48 +3,46 @@
         xmlns:vm="using:EasytierGame.Desktop.ViewModels"
         xmlns:ctl="using:EasytierGame.Desktop.Controls"
         x:Class="EasytierGame.Desktop.Views.MainWindow"
-        Title="easytier-game"
+        Title="{Binding AppVersionTag, StringFormat='easytier-game {0}'}"
         Width="460"
-        Height="510"
+        Height="464"
         MinWidth="440"
-        MinHeight="470"
+        MinHeight="420"
         MaxWidth="560"
         MaxHeight="640"
         WindowStartupLocation="CenterScreen">
-  <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+  <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
-    <!-- ===== 连接状态卡片（视觉焦点） ===== -->
-    <Border Grid.Row="0" Classes="card" Padding="12,10" Margin="0,0,0,10">
-      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+    <!-- ===== 连接状态卡片（视觉焦点；单行紧凑版） ===== -->
+    <Border Grid.Row="0" Classes="card" Padding="10,6" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
 
-        <Border Grid.Row="0" Grid.Column="0"
+        <Border Grid.Column="0"
                 x:Name="ConnectionTag"
                 Classes="tag"
-                Height="28"
-                Padding="10,0"
-                HorizontalAlignment="Left">
+                Height="24"
+                Padding="8,0"
+                VerticalAlignment="Center">
           <TextBlock x:Name="ConnectionTagText"
                      Text="{Binding ConnectionText}"
-                     FontSize="14" />
+                     FontSize="13" />
         </Border>
 
-        <Button Grid.Row="0" Grid.Column="1"
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+                    VerticalAlignment="Center" Margin="6,0,0,0">
+          <Border Classes="tag" Height="20" ToolTip.Tip="内核版本（不是软件的版本）">
+            <TextBlock Text="{Binding CoreVersionTag}" />
+          </Border>
+        </StackPanel>
+
+        <Button Grid.Column="3"
                 Content="内核管理"
                 Classes="plainPrimary"
-                HorizontalAlignment="Right"
+                Padding="8,2"
+                FontSize="12"
                 VerticalAlignment="Center"
                 Click="OnCoreManage"
                 ToolTip.Tip="请先停止联机后再使用，否则内核被占用的情况下，无法进行内核更换" />
-
-        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                    Orientation="Horizontal" Spacing="6">
-          <Border Classes="tag" Height="22" ToolTip.Tip="内核版本（不是软件的版本）">
-            <TextBlock Text="{Binding CoreVersionTag}" />
-          </Border>
-          <Border Classes="tag" Height="22" ToolTip.Tip="本软件版本">
-            <TextBlock Text="{Binding AppVersionTag}" />
-          </Border>
-        </StackPanel>
       </Grid>
     </Border>
 
@@ -55,6 +53,7 @@
                       Candidates="{Binding BasePeers}"
                       CurrentUrl="{Binding SelectedServerUrl, Mode=TwoWay}"
                       CommitRequested="OnServerUrlCommit"
+                      EditRequested="OnServerUrlEdit"
                       DeleteRequested="OnServerUrlDelete"
                       CopyRequested="OnServerUrlCopy" />
 
@@ -101,19 +100,26 @@
                ToolTip.Tip="例如: 10.126.126.1" />
     </Grid>
 
-    <!-- ===== Toast 区（占独立行，不遮住主按钮） ===== -->
-    <ItemsControl Grid.Row="5" ItemsSource="{Binding Toasts}" Margin="0,0,0,8">
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <Border Margin="0,2" Padding="10,6" CornerRadius="6" Background="{DynamicResource PrimaryLightBrush}">
-            <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" />
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <!-- ===== Toast 区：浮层盖在内容之上，不占布局空间、点击可穿透，不会把主按钮挤出去 ===== -->
+    <ScrollViewer Grid.Row="0" Grid.RowSpan="6"
+                  ZIndex="10"
+                  VerticalAlignment="Bottom"
+                  IsHitTestVisible="False"
+                  MaxHeight="72" Margin="0,0,0,104"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Toasts}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Margin="0,2" Padding="10,6" CornerRadius="6" Background="{DynamicResource PrimaryLightBrush}">
+              <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
 
     <!-- ===== 底部操作区 ===== -->
-    <StackPanel Grid.Row="6" Spacing="10">
+    <StackPanel Grid.Row="5" Spacing="10">
 
       <!-- 主操作 -->
       <Grid ColumnDefinitions="Auto,*">

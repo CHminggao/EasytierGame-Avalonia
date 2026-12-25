@@ -115,6 +115,51 @@ public static class ServerUrlEditor
     }
 
     /// <summary>
+    /// 修改已保存的地址：两个列表里原位替换 <paramref name="oldUrl"/>，保留原有顺序；
+    /// 新地址带 <c>xx://</c> 前缀时把协议并入协议列表；新地址已在列表别处出现时只删掉旧的那条，避免重复。
+    /// <para>没有任何改动（空输入 / 新旧相同 / 旧地址不在列表里）时返回 null。</para>
+    /// </summary>
+    /// <returns>归一化后的新地址；没有改动时返回 null。</returns>
+    public static string? Rename(
+        string? oldUrl,
+        string? newUrl,
+        IList<string> serverUrls,
+        IList<string> basePeers,
+        IList<string> protocols)
+    {
+        ArgumentNullException.ThrowIfNull(serverUrls);
+        ArgumentNullException.ThrowIfNull(basePeers);
+        ArgumentNullException.ThrowIfNull(protocols);
+
+        var from = Normalize(oldUrl);
+        var to = Normalize(newUrl);
+        if (from.Length == 0 || to.Length == 0)
+        {
+            return null;
+        }
+
+        if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var changedUrls = ReplaceAll(serverUrls, from, to);
+        var changedPeers = ReplaceAll(basePeers, from, to);
+        if (!changedUrls && !changedPeers)
+        {
+            return null;
+        }
+
+        var protocol = GetProtocol(to);
+        if (protocol is not null && !protocols.Contains(protocol))
+        {
+            protocols.Add(protocol);
+        }
+
+        return to;
+    }
+
+    /// <summary>
     /// 从两个列表里删除某个地址。删除后若“参与联机”列表为空，
     /// 自动回填候选池第一项（避免界面变成“一个服务器都没选”而无法启动）。
     /// </summary>
@@ -141,6 +186,44 @@ public static class ServerUrlEditor
         }
 
         return null;
+    }
+
+    private static bool ReplaceAll(IList<string> list, string from, string to)
+    {
+        var changed = false;
+
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (!string.Equals(list[i], from, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            changed = true;
+
+            // 新地址已在列表别处出现过：只删旧的那条
+            var duplicate = false;
+            for (var j = 0; j < list.Count; j++)
+            {
+                if (j != i && string.Equals(list[j], to, StringComparison.OrdinalIgnoreCase))
+                {
+                    duplicate = true;
+                    break;
+                }
+            }
+
+            if (duplicate)
+            {
+                list.RemoveAt(i);
+                i--;
+            }
+            else
+            {
+                list[i] = to;
+            }
+        }
+
+        return changed;
     }
 
     private static void RemoveAll(IList<string> list, string value)

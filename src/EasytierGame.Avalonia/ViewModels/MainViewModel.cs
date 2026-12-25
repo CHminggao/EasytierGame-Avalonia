@@ -542,6 +542,26 @@ public partial class MainViewModel : ObservableObject
         return added;
     }
 
+    /// <summary>修改已保存的服务器地址（保留列表里的位置）。</summary>
+    /// <returns>归一化后的新地址；没有改动时返回 null。</returns>
+    public string? RenameServerUrl(string oldUrl, string newUrl)
+    {
+        var renamed = ServerUrlEditor.Rename(oldUrl, newUrl, ServerUrls, BasePeers, Config.Protocol);
+        if (renamed is null)
+        {
+            return null;
+        }
+
+        if (string.Equals(SelectedServerUrl, oldUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            SelectedServerUrl = renamed;
+        }
+
+        SyncStateFromCollections();
+        _ = _services.SaveAsync();
+        return renamed;
+    }
+
     /// <summary>用户改动服务器地址后调用：识别协议前缀并同步候选池。</summary>
     public void OnServerUrlChanged()
     {

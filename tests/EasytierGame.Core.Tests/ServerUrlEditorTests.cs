@@ -142,6 +142,80 @@ public class ServerUrlEditorTests
         Assert.Contains("tcp://182.254.1.1:11010", result.Args);
     }
 
+    // ---------------- 修改 ----------------
+
+    [Fact]
+    public void Rename_ReplacesInBothListsKeepingOrder()
+    {
+        var serverUrls = new List<string> { "a.cn:1", "b.cn:2" };
+        var basePeers = new List<string> { "a.cn:1", "b.cn:2" };
+        var protocols = new List<string> { "tcp" };
+
+        var renamed = ServerUrlEditor.Rename("a.cn:1", "c.cn:3", serverUrls, basePeers, protocols);
+
+        Assert.Equal("c.cn:3", renamed);
+        Assert.Equal(new[] { "c.cn:3", "b.cn:2" }, serverUrls.ToArray());
+        Assert.Equal(new[] { "c.cn:3", "b.cn:2" }, basePeers.ToArray());
+    }
+
+    [Fact]
+    public void Rename_WithProtocolPrefix_AddsProtocol()
+    {
+        var serverUrls = new List<string> { "a.cn:1" };
+        var basePeers = new List<string> { "a.cn:1" };
+        var protocols = new List<string> { "tcp" };
+
+        ServerUrlEditor.Rename("a.cn:1", "udp://a.cn:1", serverUrls, basePeers, protocols);
+
+        Assert.Contains("udp", protocols);
+        Assert.Equal(new[] { "udp://a.cn:1" }, basePeers.ToArray());
+    }
+
+    [Fact]
+    public void Rename_SameAddress_ChangesNothing()
+    {
+        var serverUrls = new List<string> { "a.cn:1" };
+        var basePeers = new List<string> { "a.cn:1" };
+        var protocols = new List<string>();
+
+        Assert.Null(ServerUrlEditor.Rename("a.cn:1", "A.CN:1", serverUrls, basePeers, protocols));
+        Assert.Equal(new[] { "a.cn:1" }, basePeers.ToArray());
+    }
+
+    [Fact]
+    public void Rename_ToExistingAddress_DropsOldWithoutDuplicating()
+    {
+        var serverUrls = new List<string> { "a.cn:1", "b.cn:2" };
+        var basePeers = new List<string> { "a.cn:1", "b.cn:2" };
+        var protocols = new List<string>();
+
+        Assert.Equal("b.cn:2", ServerUrlEditor.Rename("a.cn:1", "b.cn:2", serverUrls, basePeers, protocols));
+        Assert.Equal(new[] { "b.cn:2" }, serverUrls.ToArray());
+        Assert.Equal(new[] { "b.cn:2" }, basePeers.ToArray());
+    }
+
+    [Fact]
+    public void Rename_UnknownOld_ChangesNothing()
+    {
+        var serverUrls = new List<string> { "a.cn:1" };
+        var basePeers = new List<string> { "a.cn:1" };
+        var protocols = new List<string>();
+
+        Assert.Null(ServerUrlEditor.Rename("x.cn:9", "c.cn:3", serverUrls, basePeers, protocols));
+        Assert.Equal(new[] { "a.cn:1" }, basePeers.ToArray());
+    }
+
+    [Fact]
+    public void Rename_EmptyNew_ChangesNothing()
+    {
+        var serverUrls = new List<string> { "a.cn:1" };
+        var basePeers = new List<string> { "a.cn:1" };
+        var protocols = new List<string>();
+
+        Assert.Null(ServerUrlEditor.Rename("a.cn:1", "  ", serverUrls, basePeers, protocols));
+        Assert.Equal(new[] { "a.cn:1" }, basePeers.ToArray());
+    }
+
     // ---------------- 删除 ----------------
 
     [Fact]
